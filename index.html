@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Tracker - Track your money, reach your goals</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-background">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h1>Finance Tracker</h1>
+                    <p>Track your money, reach your goals</p>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password">
+                    </div>
+                    <button class="auth-btn" onclick="handleLogin()">Login</button>
+                    <p class="auth-switch">Don't have an account? <a href="#" onclick="showRegister()">Sign up</a></p>
+                </div>
+                
+                <!-- Register Form -->
+                <div id="register-form" class="auth-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="register-name" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="register-password" placeholder="Create a password">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="register-confirm" placeholder="Confirm your password">
+                    </div>
+                    <button class="auth-btn" onclick="handleRegister()">Sign Up</button>
+                    <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+                </div>
+                
+                <div id="auth-error" class="auth-error"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP (Hidden until login) -->
+    <div id="app-container" class="app-container desktop" style="display:none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <span>Finance Tracker</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="home">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="stats">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Statistics</span>
+                </button>
+                <button class="nav-item" data-view="wallet">
+                    <i class="fas fa-wallet"></i>
+                    <span>My Wallet</span>
+                </button>
+                <button class="nav-item" data-view="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="logout-sidebar-btn" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <span class="welcome-text">Welcome back,</span>
+                    <h1 class="user-name" id="user-name">Loading...</h1>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn notification-btn" onclick="openNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notif-badge">0</span>
+                    </button>
+                    <button class="icon-btn add-btn" onclick="openAddTransaction()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="main-content" id="main-content">
+                <!-- Content loaded dynamically -->
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Notification Modal -->
+    <div id="notification-modal" class="modal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <button class="modal-close" onclick="closeModal('notification-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="notifications-list" class="notifications-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="markAllNotificationsRead()">Mark All Read</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="transaction-modal-title">Add Transaction</h3>
+                <button class="modal-close" onclick="closeModal('transaction-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="transaction-type-toggle">
+                    <button class="type-btn active" data-type="expense" onclick="setTransactionType('expense')">Expense</button>
+                    <button class="type-btn" data-type="income" onclick="setTransactionType('income')">Income</button>
+                </div>
+                <div class="form-group">
+                    <label>Amount (Rs.)</label>
+                    <input type="number" id="txn-amount" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="txn-description" placeholder="What was this for?">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="txn-category"></select>
+                </div>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="txn-account"></select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="txn-date">
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="txn-notes" placeholder="Additional notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('transaction-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="account-modal-title">Add Account</h3>
+                <button class="modal-close" onclick="closeModal('account-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Account Name</label>
+                    <input type="text" id="acc-name" placeholder="e.g., Main Wallet, Savings">
+                </div>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="acc-type">
+                        <option value="cash">Cash / Wallet</option>
+                        <option value="bank">Bank Account</option>
+                        <option value="credit">Credit Card</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Initial Balance (Rs.)</label>
+                    <input type="number" id="acc-balance" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="form-group credit-limit-group" style="display:none;">
+                    <label>Credit Limit (Rs.)</label>
+                    <input type="number" id="acc-credit-limit" placeholder="0.00" min="0" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('account-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAccount()">Save Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Money Modal -->
+    <div id="addmoney-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Money</h3>
+                <button class="modal-close" onclick="closeModal('addmoney-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select Account</label>
+                    <select id="addmoney-account"></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (Rs.)</label>
+                    <input type="number" id="addmoney-amount" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="addmoney-description" placeholder="e.g., Salary, Transfer">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addmoney-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addMoneyToAccount()">Add Money</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Accounts Modal -->
+    <div id="manage-accounts-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>Manage Accounts</h3>
+                <button class="modal-close" onclick="closeModal('manage-accounts-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="manage-accounts-list" class="manage-accounts-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Profile</h3>
+                <button class="modal-close" onclick="closeModal('edit-profile-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="edit-fullname">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="edit-email">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="edit-phone" placeholder="+94 XX XXX XXXX">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="edit-address" placeholder="Your address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('edit-profile-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change Password</h3>
+                <button class="modal-close" onclick="closeModal('password-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="current-password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="new-password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirm-new-password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('password-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="changePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="settings-modal-title">Settings</h3>
+                <button class="modal-close" onclick="closeModal('settings-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="settings-modal-body">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- View Templates -->
+    <!-- HOME VIEW -->
+    <template id="home-template">
+        <div class="view-container home-view">
+            <div class="view-header">
+                <button class="nav-arrow" onclick="navigateView('prev')"><i class="fas fa-chevron-left"></i></button>
+                <h2 class="view-title">Dashboard</h2>
+                <button class="nav-arrow" onclick="navigateView('next')"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="dashboard-grid">
+                <div class="balance-card">
+                    <span class="balance-label">Total Balance</span>
+                    <h2 class="balance-amount" id="total-balance">Rs. 0</h2>
+                    <div class="balance-stats">
+                        <div class="stat-item income">
+                            <i class="fas fa-arrow-trend-up"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">Income</span>
+                                <span class="stat-value" id="monthly-income">Rs. 0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item expense">
+                            <i class="fas fa-arrow-trend-down"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">Expenses</span>
+                                <span class="stat-value" id="monthly-expenses">Rs. 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card spending-card">
+                    <h3 class="card-title">Spending by Category</h3>
+                    <div class="spending-list" id="spending-list"></div>
+                </div>
+                <div class="card transactions-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Transactions</h3>
+                        <button class="see-all-btn" onclick="loadView('wallet')">See All</button>
+                    </div>
+                    <div class="transactions-list" id="recent-transactions"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- STATS VIEW -->
+    <template id="stats-template">
+        <div class="view-container stats-view">
+            <div class="view-header">
+                <button class="nav-arrow" onclick="navigateView('prev')"><i class="fas fa-chevron-left"></i></button>
+                <h2 class="view-title">Statistics</h2>
+                <button class="nav-arrow" onclick="navigateView('next')"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <i class="fas fa-arrow-trend-up"></i>
+                        <span class="stat-card-label income-label">This Month</span>
+                    </div>
+                    <h3 class="stat-card-value" id="stats-income">Rs. 0</h3>
+                    <span class="stat-change positive" id="income-change">+0% from last month</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <i class="fas fa-arrow-trend-down"></i>
+                        <span class="stat-card-label expense-label">Expenses</span>
+                    </div>
+                    <h3 class="stat-card-value" id="stats-expenses">Rs. 0</h3>
+                    <span class="stat-change" id="expense-change">+0% from last month</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <i class="fas fa-piggy-bank"></i>
+                        <span class="stat-card-label savings-label">Savings</span>
+                    </div>
+                    <h3 class="stat-card-value" id="stats-savings">Rs. 0</h3>
+                    <span class="stat-change" id="savings-percent">0% saved</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <i class="fas fa-calendar-day"></i>
+                        <span class="stat-card-label avg-label">Avg Daily</span>
+                    </div>
+                    <h3 class="stat-card-value" id="stats-avg-daily">Rs. 0</h3>
+                    <span class="stat-change">Per day spending</span>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="category" onclick="switchStatsTab('category')">By Category</button>
+                    <button class="tab-btn" data-tab="trend" onclick="switchStatsTab('trend')">Monthly Trend</button>
+                </div>
+                <div id="chart-container">
+                    <div id="category-chart" class="chart-section">
+                        <h4 class="chart-title">Spending Distribution</h4>
+                        <div class="pie-chart-container" id="pie-chart"></div>
+                    </div>
+                    <div id="trend-chart" class="chart-section" style="display:none;">
+                        <h4 class="chart-title">Monthly Overview</h4>
+                        <div class="line-chart-container" id="line-chart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card top-spending-card">
+                <h3 class="card-title">Top Spending Categories</h3>
+                <div class="top-spending-list" id="top-spending-list"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- WALLET VIEW -->
+    <template id="wallet-template">
+        <div class="view-container wallet-view">
+            <div class="view-header">
+                <button class="nav-arrow" onclick="navigateView('prev')"><i class="fas fa-chevron-left"></i></button>
+                <h2 class="view-title">My Wallet</h2>
+                <button class="nav-arrow" onclick="navigateView('next')"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="balance-card net-worth-card">
+                <span class="balance-label">Total Net Worth</span>
+                <h2 class="balance-amount" id="net-worth">Rs. 0</h2>
+                <span class="balance-sub">Across all accounts</span>
+            </div>
+            <div class="quick-actions">
+                <button class="action-btn primary" onclick="openAddMoney()">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Money</span>
+                </button>
+                <button class="action-btn secondary" onclick="openAddAccount()">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Add Account</span>
+                </button>
+            </div>
+            <div class="card accounts-card">
+                <div class="card-header">
+                    <h3 class="card-title">My Accounts</h3>
+                    <button class="manage-btn" onclick="openManageAccounts()">Manage</button>
+                </div>
+                <div class="accounts-list" id="accounts-list"></div>
+            </div>
+            <div class="card activity-card">
+                <h3 class="card-title">Recent Activity</h3>
+                <div class="activity-list" id="wallet-activity"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- PROFILE VIEW -->
+    <template id="profile-template">
+        <div class="view-container profile-view">
+            <div class="view-header">
+                <button class="nav-arrow" onclick="navigateView('prev')"><i class="fas fa-chevron-left"></i></button>
+                <h2 class="view-title">Profile</h2>
+                <button class="nav-arrow" onclick="navigateView('next')"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="profile-card">
+                <div class="profile-avatar" id="profile-avatar">MS</div>
+                <div class="profile-info">
+                    <h3 class="profile-name" id="profile-name">Loading...</h3>
+                    <p class="profile-email" id="profile-email">Loading...</p>
+                    <p class="profile-member" id="profile-member">Member since Oct 2024</p>
+                </div>
+                <button class="edit-profile-btn" onclick="openEditProfile()">Edit Profile</button>
+            </div>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <span class="profile-stat-value" id="total-transactions">0</span>
+                    <span class="profile-stat-label">Transactions</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value" id="total-categories">0</span>
+                    <span class="profile-stat-label">Categories</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value" id="total-accounts">0</span>
+                    <span class="profile-stat-label">Accounts</span>
+                </div>
+            </div>
+            <div class="card preferences-card">
+                <h3 class="card-title">Preferences</h3>
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <i class="fas fa-bell"></i>
+                        <div>
+                            <span class="preference-label">Notifications</span>
+                            <span class="preference-desc">Receive alerts and updates</span>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifications-toggle" onchange="toggleNotifications()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <i class="fas fa-moon"></i>
+                        <div>
+                            <span class="preference-label">Dark Mode</span>
+                            <span class="preference-desc">Toggle dark theme</span>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkmode-toggle" onchange="toggleDarkMode()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="card settings-card">
+                <div class="settings-item" onclick="openPersonalInfo()">
+                    <div class="settings-info">
+                        <i class="fas fa-user"></i>
+                        <div>
+                            <span class="settings-label">Personal Information</span>
+                            <span class="settings-desc">Update your details</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="settings-item" onclick="openAppSettings()">
+                    <div class="settings-info">
+                        <i class="fas fa-cog"></i>
+                        <div>
+                            <span class="settings-label">App Settings</span>
+                            <span class="settings-desc">Customize your experience</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="settings-item" onclick="openSecuritySettings()">
+                    <div class="settings-info">
+                        <i class="fas fa-lock"></i>
+                        <div>
+                            <span class="settings-label">Security & Privacy</span>
+                            <span class="settings-desc">Manage your security settings</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="settings-item" onclick="openHelpSupport()">
+                    <div class="settings-info">
+                        <i class="fas fa-question-circle"></i>
+                        <div>
+                            <span class="settings-label">Help & Support</span>
+                            <span class="settings-desc">Get help and contact us</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Log Out</span>
+            </button>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
